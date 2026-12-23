@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
+@import "tailwindcss";
+body { min-height: 100vh; color: #e8ecff; font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(60rem 40rem at 10% -10%, #4b2ad666, transparent), radial-gradient(50rem 40rem at 110% 30%, #0891b255, transparent), #060714; background-attachment: fixed; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(#8b9cff14 1px, transparent 1px), linear-gradient(90deg, #8b9cff14 1px, transparent 1px);
+  background-size: 48px 48px; mask-image: linear-gradient(black, transparent 80%); }
+h1 { letter-spacing: -0.03em; }
+.card { padding: 1.25rem; border-radius: 1.25rem 0.25rem; border: 1px solid transparent; backdrop-filter: blur(14px);
+  background: linear-gradient(#0e1130e6, #0e1130b3) padding-box, linear-gradient(135deg, #67e8f999, #ffffff14 40%, #a78bfa99) border-box;
+  box-shadow: 0 12px 40px #00000066; transition: box-shadow .25s; }
+.card:hover, .card:focus-within { box-shadow: 0 0 32px #7c6cff55; }
+.btn, .btn2 { display: inline-block; border-radius: 0.75rem 0.2rem; padding: 0.65rem 1.25rem; font-weight: 500; }
+.btn { color: #04050f; background: linear-gradient(90deg, #67e8f9, #a78bfa); box-shadow: 0 0 24px #67e8f955; }
+.btn:hover { filter: brightness(1.15); }
+.btn:disabled, .btn2:disabled { opacity: .4; }
+.btn2 { border: 1px solid #67e8f955; background: #67e8f90d; }
+.field { width: 100%; padding: 0.75rem; border-radius: 0.6rem; border: 1px solid #8b9cff44; background: #070920; }
+.field:focus { border-color: #67e8f9; box-shadow: 0 0 16px #67e8f955; }
+:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
