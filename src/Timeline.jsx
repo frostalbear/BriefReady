@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { loadTimeline, setDeadline } from './events'
 
-export default function Timeline() {
+export default function Timeline({ onChange }) {
   const { events, deadline } = loadTimeline()
   const [date, setDate] = useState(deadline)
   const [, refresh] = useState(0)
-  const update = (value) => { setDate(value); setDeadline(value); refresh((n) => n + 1) }
+  const update = (value) => { setDate(value); setDeadline(value); refresh((n) => n + 1); onChange?.() }
   return (
     <section className="card mt-4">
       <h2 className="font-semibold">Project timeline</h2>

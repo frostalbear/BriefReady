@@ -4,18 +4,26 @@ export const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)) 
 
 // Set VITE_API_URL in .env once your FastAPI backend has POST /api/translate
 export const API = import.meta.env.VITE_API_URL
-export async function translate(text) {
+async function post(path, payload) {
+  if (!API) throw new Error('No backend is connected.')
   let res
   try {
-    res = await fetch(`${API}/api/translate`, {
+    res = await fetch(`${API.replace(/\/$/, '')}${path}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }), signal: AbortSignal.timeout(40000),
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(70000),
     })
-  } catch { throw new Error('Could not reach the translation backend. Check that it is running.') }
+  } catch { throw new Error('Could not reach the backend. Wait a few seconds and try again.') }
   const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Translation failed: ' + res.status)
-  return body // { language, translation }
+  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Request failed: ' + res.status)
+  return body
 }
+export const translate = (text) => post('/api/translate', { text }) // { language, translation }
+export const radar = (project) => post('/api/radar', project)
+export const draftScope = (project) => post('/api/scope', project)
+
+export const sure = (i) => i.status === 'Confirmed' && i.value.trim()
+export const briefText = (items) => items.map((i) => `${i.field}: ${sure(i) ? i.value : `To be confirmed (${i.status})`}`).join('\n')
+export const clientText = (data) => (data.lang === 'en' ? data.original : data.english)
 
 // Keyword rules (English only). Replace with Gemini later.
 const rules = [

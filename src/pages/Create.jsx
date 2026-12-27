@@ -1,19 +1,28 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { API, analyze, translate } from '../lib'
 import { Title } from '../ui'
 import { logEvent } from '../events'
 
 const names = { en: 'English', hi: 'Hindi', bn: 'Bengali' }
+const DRAFT = 'briefready-draft'
+const readDraft = () => { try { return localStorage.getItem(DRAFT) || '' } catch { return '' } }
+const writeDraft = (t) => { try { t ? localStorage.setItem(DRAFT, t) : localStorage.removeItem(DRAFT) } catch { /* storage blocked */ } }
 
 export default function Create({ data, setData }) {
   const [lang, setLang] = useState(API ? 'auto' : data.lang || 'en')
-  const [detected, setDetected] = useState(API && names[data.lang] ? data.lang : '')
   const latest = useRef()
-  const [text, setText] = useState(data.original || '')
-  const [english, setEnglish] = useState(data.english || '')
+  const [text, setText] = useState(() => readDraft() || data.original || '')
+  const [detected, setDetected] = useState(API && names[data.lang] && text === data.original ? data.lang : '')
+  const [english, setEnglish] = useState(() => (text === (data.original || '') ? data.english || '' : ''))
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   latest.current = text
+  useEffect(() => writeDraft(text === data.original ? '' : text), [text, data.original])
+  function erase() {
+    if (!confirm('Delete your request, brief, scope document and timeline from this browser?')) return
+    try { ['briefready', 'briefready-timeline', DRAFT].forEach((k) => localStorage.removeItem(k)) } catch { /* storage blocked */ }
+    setData({}); setText(''); setEnglish(''); setDetected(''); setNote('')
+  }
   const found = lang === 'auto' ? detected || (english.trim() ? 'auto-manual' : 'auto') : lang
   const source = found === 'en' ? text : english
   async function run() {
@@ -32,7 +41,7 @@ export default function Create({ data, setData }) {
   function speak() {
     const r = new Speech()
     r.lang = { hi: 'hi-IN', bn: 'bn-IN' }[lang] || 'en-IN'
-    r.onresult = (e) => { setText((t) => `${t} ${e.results[0][0].transcript}`.trim()); setEnglish(''); setDetected('') }
+    r.onresult = (e) => { setText((t) => `${t} ${e.results[0][0].transcript}`.trim().slice(0, 5000)); setEnglish(''); setDetected('') }
     r.onerror = (e) => setNote('Voice input failed: ' + e.error)
     r.onend = () => setListening(false)
     setNote(''); setListening(true); r.start()
@@ -53,7 +62,7 @@ export default function Create({ data, setData }) {
           </select>
         </label>
         <label className="block">Client request
-          <textarea className="field mt-1" rows="6" value={text} onChange={(e) => { setText(e.target.value); setEnglish(''); setDetected('') }} placeholder="Build a modern 5-page website by 30 June. Client will provide text." />
+          <textarea className="field mt-1" rows="6" maxLength={5000} value={text} onChange={(e) => { setText(e.target.value); setEnglish(''); setDetected('') }} placeholder="Build a modern 5-page website by 30 June. Client will provide text." />
         </label>
         {Speech && <button className="btn2" disabled={listening} onClick={speak}>{listening ? 'Listening…' : '🎤 Speak the request'}</button>}
         {lang !== 'en' && <>
@@ -62,12 +71,14 @@ export default function Create({ data, setData }) {
           {text.trim() && english && <div><p className="text-sm text-slate-400">Original request</p><p className="whitespace-pre-wrap">{text}</p></div>}
           {!API && <p className="text-sm text-cyan-300">Automatic translation needs the backend. For now, type the English version below.</p>}
           <label className="block">English version (check before analysing)
-            <textarea className="field mt-1" rows="4" value={english} onChange={(e) => setEnglish(e.target.value)} />
+            <textarea className="field mt-1" rows="4" maxLength={5000} value={english} onChange={(e) => setEnglish(e.target.value)} />
           </label>
         </>}
         {note && <p role="alert" className="text-rose-300">{note}</p>}
         <button className="btn" disabled={!text.trim() || !source.trim() || found === 'auto'} onClick={submit}>Analyse request</button>
         <p className="text-sm text-slate-400">Analysing replaces your current draft and approved brief.</p>
+        <p className="text-sm text-slate-400">Your work is saved in this browser. Translation, Scope Radar and Scope Drafter send your text to Google Gemini, so leave out sensitive details.</p>
+        <button className="btn2" onClick={erase}>Delete my data</button>
       </div>
     </>
   )
